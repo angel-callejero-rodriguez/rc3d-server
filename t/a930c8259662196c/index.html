@@ -5,6 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="robots" content="noindex, nofollow">
 <title>Visita 360° · Casa de exemplo · Reality Concept 3D</title>
+<!-- Viewer: Pannellum 2.5.7 (MIT, see LICENSE-pannellum.txt). 3D assets: Poly Haven (CC0). -->
 <link rel="stylesheet" href="pannellum.css">
 <style>
   html, body { margin: 0; height: 100%; background: #111; font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; color: #fff; }
@@ -47,26 +48,28 @@
 
 <script src="pannellum.js"></script>
 <script>
-  // Hotspot angles come from the camera positions in build.py (yaw: + to the right, pitch: + up).
+  // Hotspot angles and start views come from the camera positions in build.py (scenes.json).
   const portrait = innerHeight > innerWidth;   // phones held upright need a narrower horizontal field of view
-  const go = (id, text, yaw, pitch) => ({ type: "scene", sceneId: id, text, yaw, pitch, targetYaw: "sameAzimuth" });
-  const viewer = pannellum.viewer("pano", {
-    default: { firstScene: "sala", sceneFadeDuration: 900, autoLoad: true, hfov: portrait ? 62 : 105, minHfov: 40, maxHfov: portrait ? 80 : 120, showZoomCtrl: false, compass: false },
-    scenes: {
-      sala:    { title: "Sala",    panorama: "sala.jpg",    yaw: 110, pitch: -5, northOffset: -55,
-                 hotSpots: [go("cozinha", "Cozinha e sala de jantar", 125.7, -8.3)] },
-      cozinha: { title: "Cozinha", panorama: "cozinha.jpg", yaw: -45, pitch: -5, northOffset: -120,
-                 hotSpots: [go("sala", "Sala", 10.7, -8.3), go("quarto", "Quarto", -164.6, -11)] },
-      quarto:  { title: "Quarto",  panorama: "quarto.jpg",  yaw: 60,  pitch: -5, northOffset: -90,
-                 hotSpots: [go("cozinha", "Cozinha e sala", 50.3, -8.3)] }
+  const TITLES = { sala: "Sala", cozinha: "Cozinha", quarto: "Quarto" };
+  let viewer;
+  fetch("scenes.json").then(r => r.json()).then(cfg => {
+    const scenes = {};
+    for (const [id, c] of Object.entries(cfg)) {
+      scenes[id] = { title: TITLES[id], panorama: id + ".jpg", yaw: c.yaw, pitch: c.pitch, northOffset: c.northOffset,
+        hotSpots: c.links.map(l => ({ type: "scene", sceneId: l.scene, text: l.text, yaw: l.yaw, pitch: l.pitch, targetYaw: cfg[l.scene].yaw, targetPitch: cfg[l.scene].pitch })) };
     }
+    viewer = pannellum.viewer("pano", {
+      default: { firstScene: "sala", sceneFadeDuration: 900, autoLoad: true, hfov: portrait ? 62 : 105, minHfov: 40, maxHfov: portrait ? 80 : 120, showZoomCtrl: false, compass: false },
+      scenes
+    });
+    window.viewer = viewer;
+    viewer.on("scenechange", mark);
+    viewer.on("load", mark);
+    mark();
   });
   const buttons = [...document.querySelectorAll("#rooms button")];
-  const mark = () => { const s = viewer.getScene(); buttons.forEach(b => b.setAttribute("aria-pressed", String(b.dataset.scene === s))); };
-  buttons.forEach(b => b.addEventListener("click", () => { if (viewer.getScene() !== b.dataset.scene) viewer.loadScene(b.dataset.scene); }));
-  viewer.on("scenechange", mark);
-  viewer.on("load", mark);
-  mark();
+  const mark = () => { if (!viewer) return; const s = viewer.getScene(); buttons.forEach(b => b.setAttribute("aria-pressed", String(b.dataset.scene === s))); };
+  buttons.forEach(b => b.addEventListener("click", () => { if (viewer && viewer.getScene() !== b.dataset.scene) viewer.loadScene(b.dataset.scene); }));
   if (matchMedia("(pointer: coarse)").matches) {
     document.getElementById("hint").textContent = "Arraste ou use o botão do giroscópio para olhar à volta";
   }

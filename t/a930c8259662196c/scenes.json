@@ -1,0 +1,47 @@
+{
+ "sala": {
+  "yaw": 76.3,
+  "pitch": -8,
+  "northOffset": -55,
+  "links": [
+   {
+    "scene": "cozinha",
+    "text": "Cozinha e sala de jantar",
+    "yaw": 112.3,
+    "pitch": -14.8
+   }
+  ]
+ },
+ "cozinha": {
+  "yaw": 40.6,
+  "pitch": -7.7,
+  "northOffset": 0,
+  "links": [
+   {
+    "scene": "sala",
+    "text": "Sala",
+    "yaw": -122.7,
+    "pitch": -14.8
+   },
+   {
+    "scene": "quarto",
+    "text": "Quarto",
+    "yaw": 82.4,
+    "pitch": -5.8
+   }
+  ]
+ },
+ "quarto": {
+  "yaw": 75.8,
+  "pitch": -8,
+  "northOffset": -90,
+  "links": [
+   {
+    "scene": "cozinha",
+    "text": "Cozinha e sala",
+    "yaw": 44.5,
+    "pitch": -7.1
+   }
+  ]
+ }
+}
