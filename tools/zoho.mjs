@@ -77,13 +77,13 @@ export async function uploadInline(dir, filePath, fileName) {
   return Array.isArray(body.data) ? body.data[0] : body.data;
 }
 
-export async function createDraft(dir, { to, subject, html, attachments }) {
+export async function createDraft(dir, { to, cc, subject, html, attachments }) {
   const env = readEnv(dir);
   if (!env.ZOHO_REFRESH_TOKEN || !env.ZOHO_ACCOUNT_ID) throw new Error("Zoho ainda não ligada: corre primeiro node rc3d.mjs zoho-setup");
   const response = await fetch(`${MAIL}/api/accounts/${env.ZOHO_ACCOUNT_ID}/messages`, {
     method: "POST",
     headers: { Authorization: `Zoho-oauthtoken ${await accessToken(env)}`, "Content-Type": "application/json", Accept: "application/json" },
-    body: JSON.stringify({ mode: "draft", fromAddress: env.ZOHO_FROM, toAddress: to, subject, content: html, mailFormat: "html", ...(attachments ? { attachments } : {}) }),
+    body: JSON.stringify({ mode: "draft", fromAddress: env.ZOHO_FROM, toAddress: to, ...(cc ? { ccAddress: cc } : {}), subject, content: html, mailFormat: "html", ...(attachments ? { attachments } : {}) }),
   });
   await json(response, "criar rascunho");
 }

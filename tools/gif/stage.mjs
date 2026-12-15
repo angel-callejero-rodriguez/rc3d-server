@@ -6,7 +6,7 @@ import { createRequire } from "node:module";
 const MV = createRequire(import.meta.url).resolve("@google/model-viewer/dist/model-viewer-umd.min.js");
 
 export async function stage({ url, glb, target, bg = "#fff", btnPos = "bottom", toneMapping = "aces", exposure = ".8" }) {
-  const b = await chromium.launch({ args: ["--disable-blink-features=AutomationControlled", "--use-angle=swiftshader", "--enable-unsafe-swiftshader"] });
+  const b = await chromium.launch({ ...(process.env.RC3D_CHROME ? { executablePath: process.env.RC3D_CHROME } : {}), args: ["--disable-blink-features=AutomationControlled", "--use-angle=swiftshader", "--enable-unsafe-swiftshader"] });
   const ctx = await b.newContext({ viewport: { width: 1280, height: 800 }, userAgent: "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/142.0.0.0 Safari/537.36", locale: "pt-PT" });
   await ctx.route("https://rc3d.local/model.glb", (r) => r.fulfill({ body: fs.readFileSync(glb), contentType: "model/gltf-binary", headers: { "access-control-allow-origin": "*" } }));
   const p = await ctx.newPage();

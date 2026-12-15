@@ -7,7 +7,7 @@ const url = process.argv[2];
 const outDir = new URL("../out/gif/", import.meta.url);
 fs.mkdirSync(outDir, { recursive: true });
 const out = decodeURIComponent(new URL("peek.png", outDir).pathname.replace(/^\/([A-Za-z]:)/, "$1"));
-const b = await chromium.launch({ args: ["--disable-blink-features=AutomationControlled"] });
+const b = await chromium.launch({ ...(process.env.RC3D_CHROME ? { executablePath: process.env.RC3D_CHROME } : {}), args: ["--disable-blink-features=AutomationControlled"] });
 const ctx = await b.newContext({ viewport: { width: 1280, height: 800 }, userAgent: "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/142.0.0.0 Safari/537.36", locale: "pt-PT" });
 const p = await ctx.newPage();
 await p.goto(url, { waitUntil: "networkidle", timeout: 90000 }).catch(() => {});
